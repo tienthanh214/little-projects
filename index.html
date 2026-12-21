@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Small creative experiments and keepsakes.">
+  <meta name="description" content="Small apps, creative experiments, and keepsakes.">
   <meta name="theme-color" content="#0d131d">
-  <title>Little Projects</title>
+  <title>Fun Corner</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151c27'/%3E%3Cpath fill='%23e7bd83' d='M16 5l2.8 8.2L27 16l-8.2 2.8L16 27l-2.8-8.2L5 16l8.2-2.8z'/%3E%3C/svg%3E">
   <script type="module" src="./archive.js"></script>
   <style>
     :root {
@@ -22,52 +23,57 @@
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; }
-    button, input, select { font: inherit; }
+    button { font: inherit; }
     main { width: min(62rem, calc(100% - 3.5rem)); margin: clamp(3.2rem, 10vh, 7rem) auto; }
     h1, h2 { font-family: "New York", "Iowan Old Style", Georgia, serif; font-weight: 400; }
     h1 { margin: 0; font-size: clamp(3.25rem, 8.9vw, 6.15rem); line-height: .95; letter-spacing: -.066em; }
     header p { margin: .95rem 0 0; color: var(--muted); }
-    .filters {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(7.2rem, .28fr) minmax(11rem, .40fr);
-      gap: .7rem;
-      margin-top: clamp(2rem, 5vw, 3.2rem);
-    }
-    .field { display: grid; gap: .35rem; min-width: 0; }
-    .field label { color: var(--muted); font-size: .8rem; font-weight: 550; }
-    input, select {
-      width: 100%;
-      height: 44px;
-      font-size: 16px;
-      padding: 0 .75rem;
+    .archive-results { margin-top: clamp(1.8rem, 4.6vw, 2.9rem); }
+    .filters { display: grid; gap: .65rem; margin-top: 1.35rem; }
+    .filter-row { display: grid; grid-template-columns: 3.35rem minmax(0, 1fr); align-items: baseline; gap: .55rem; }
+    .filter-label { color: var(--muted); font-size: .8rem; font-weight: 550; }
+    .filter-options, .tags { display: flex; flex-wrap: wrap; gap: .48rem; }
+    .filter-chip {
+      min-height: 38px;
+      padding: .32rem .78rem;
       border: 1px solid var(--line);
-      border-radius: 7px;
-      color: var(--ink);
-      background: var(--surface);
-    }
-    input::placeholder { color: #a5a3a8; }
-    .search-control { position: relative; }
-    .search-control input { padding-left: 2.35rem; }
-    .search-control svg { position: absolute; left: .8rem; top: .87rem; color: var(--gold); pointer-events: none; }
-    .filters-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 44px;
-      margin-top: .3rem;
+      border-radius: 6px;
       color: var(--muted);
-      font-size: .83rem;
+      background: var(--surface);
+      font-size: .84rem;
+      cursor: pointer;
+      transition: background .17s, color .17s, border-color .17s;
+    }
+    .filter-chip[aria-pressed="true"] {
+      color: var(--gold);
+      background: #302821;
+      border-color: #e7bd8364;
+    }
+    @media (hover: hover) {
+      .filter-chip:hover { color: var(--ink); background: #252a33; border-color: #e7bd8364; }
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     .clear {
       min-height: 40px;
+      margin-top: .3rem;
       padding: 0 .3rem;
+      font-size: .83rem;
       border: 0;
       color: var(--gold);
       background: transparent;
       cursor: pointer;
     }
     .project-list { display: grid; gap: .85rem; list-style: none; margin: 0; padding: 0; }
-    .project {
+    .project-link {
+      position: relative;
       display: grid;
       grid-template-columns: minmax(10rem, 32%) minmax(0, 1fr);
       align-items: stretch;
@@ -75,18 +81,37 @@
       border-radius: 12px;
       background: linear-gradient(115deg, #171f2a, #121923);
       overflow: hidden;
+      color: var(--ink);
+      text-decoration: none;
+      transition: transform .22s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease;
     }
-    .preview { display: block; background: #0b121d; border-right: 1px solid var(--line); }
-    .preview img { display: block; width: 100%; height: 100%; min-height: 13rem; aspect-ratio: 1.25; object-fit: cover; }
-    .project-body { align-self: center; padding: clamp(1.35rem, 3.8vw, 2.45rem); }
-    time { display: block; color: var(--gold); font-size: .76rem; letter-spacing: .045em; }
-    h2 { margin: .25rem 0 .38rem; font-size: clamp(1.95rem, 4.2vw, 2.95rem); line-height: 1.02; letter-spacing: -.041em; }
+    .project-link.no-cover { grid-template-columns: 1fr; }
+    .project-link:focus-visible, .project-link:active {
+      border-color: #e7bd8380;
+      background: linear-gradient(115deg, #202a36, #171f2a);
+    }
+    @media (hover: hover) {
+      .project-link:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(115deg, #202a36, #171f2a);
+        border-color: #e7bd8370;
+        box-shadow: 0 12px 30px #05080d80;
+      }
+      .project-link:hover h2 { color: var(--gold); }
+      .project-link:hover .preview img { transform: scale(1.035); }
+      .project-link:hover .project-arrow { transform: translate(2px, -2px); color: var(--gold); }
+    }
+    .preview { display: block; background: #0b121d; border-right: 1px solid var(--line); overflow: hidden; }
+    .preview img { display: block; width: 100%; height: 100%; min-height: 13rem; aspect-ratio: 1.25; object-fit: cover; transition: transform .25s ease; }
+    .project-body { position: relative; display: flex; flex-direction: column; padding: clamp(1.15rem, 3.4vw, 2.25rem); }
+    time { display: block; margin-top: auto; padding-top: 1.2rem; color: var(--muted); font-size: .76rem; letter-spacing: .04em; }
+    h2 { margin: 0 1.5rem .4rem 0; font-size: clamp(1.95rem, 4.2vw, 2.95rem); line-height: 1.02; letter-spacing: -.041em; transition: color .2s; }
     .project-body p { max-width: 44ch; margin: 0; color: var(--muted); }
-    .tags { display: flex; flex-wrap: wrap; gap: .46rem; list-style: none; padding: 0; margin: .95rem 0 0; }
+    .tags { margin-top: .95rem; }
     .tag {
       display: inline-flex;
       align-items: center;
-      min-height: 32px;
+      min-height: 28px;
       padding: .2rem .62rem;
       border: 1px solid var(--line);
       border-radius: 99px;
@@ -94,80 +119,74 @@
       color: var(--ink);
       font-size: .77rem;
     }
-    button.tag { cursor: pointer; }
-    button.tag[aria-pressed="true"], button.tag:hover { color: var(--gold); border-color: #e7bd8380; }
-    .visit {
-      display: inline-flex;
-      align-items: center;
-      gap: .4rem;
-      min-height: 40px;
-      margin-top: .58rem;
-      color: var(--gold);
-      text-underline-offset: .22em;
-      text-decoration-color: transparent;
+    .project-arrow {
+      position: absolute;
+      right: clamp(1.15rem, 3.4vw, 2.25rem);
+      top: clamp(1.15rem, 3.4vw, 2.25rem);
+      color: var(--muted);
+      transition: color .2s, transform .2s;
     }
-    .visit:hover, .clear:hover { text-decoration: underline; text-decoration-color: currentColor; }
+    .clear:hover { text-decoration: underline; }
     .empty { margin: 0; padding: 1.3rem 1rem; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
     :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
     @media (max-width: 560px) {
       main { width: calc(100% - 2rem); margin-block: 2.85rem; }
-      .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: .65rem; }
-      .search-field { grid-column: 1 / -1; }
-      .project { grid-template-columns: 1fr; }
+      .filter-row { grid-template-columns: 2.6rem minmax(0, 1fr); }
+      .filter-chip { min-height: 40px; }
+      .project-link { grid-template-columns: 1fr; }
       .preview { border-right: 0; border-bottom: 1px solid var(--line); }
       .preview img { height: auto; aspect-ratio: 1.47; object-fit: contain; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .project-link, .preview img, h2, .project-arrow, .filter-chip { transition: none; }
+      .project-link:hover, .project-link:hover .preview img, .project-link:hover .project-arrow { transform: none; }
     }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <h1>Little Projects</h1>
-      <p>Small creative experiments and keepsakes.</p>
+      <h1>Fun Corner</h1>
+      <p>Small apps, creative experiments, and keepsakes.</p>
     </header>
 
-    <form class="filters" id="archive-filters" role="search" aria-label="Find a project" hidden>
-      <div class="field search-field">
-        <label for="search">Project name</label>
-        <div class="search-control">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-          <input id="search" type="search" placeholder="Search by name" autocomplete="off">
-        </div>
-      </div>
-      <div class="field">
-        <label for="year">Year</label>
-        <select id="year"><option value="">All years</option></select>
-      </div>
-      <div class="field">
-        <label for="tag">Tag</label>
-        <select id="tag"><option value="">All tags</option></select>
-      </div>
-    </form>
+    <section class="archive-results" aria-label="Projects">
+      <ul class="project-list" id="project-list"></ul>
+      <p id="empty-results" class="empty" hidden>No projects match these filters.</p>
+      <p id="archive-error" class="empty" hidden>The project list couldn't load.</p>
+      <noscript><p class="empty">Enable JavaScript to browse Fun Corner.</p></noscript>
+    </section>
 
-    <div class="filters-meta" id="archive-meta" hidden>
-      <span id="result-count" role="status"></span>
-      <button type="button" class="clear" id="clear-filters" hidden>Clear filters</button>
-    </div>
-    <ul class="project-list" id="project-list">
+    <section class="filters" id="archive-filters" aria-label="Project filters" hidden>
+      <div class="filter-row">
+        <span class="filter-label" id="year-label">Year</span>
+        <div class="filter-options" id="year-filters" role="group" aria-labelledby="year-label"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label" id="tag-label">Tags</span>
+        <div class="filter-options" id="tag-filters" role="group" aria-labelledby="tag-label"></div>
+      </div>
+    </section>
+
+    <span class="visually-hidden" id="result-count" role="status"></span>
+    <button type="button" class="clear" id="clear-filters" hidden>Clear filters</button>
+    <template id="project-card">
       <li class="project">
-        <div class="preview">
-          <img src="./christmas-tree/cover.jpg" width="680" height="540" alt="" loading="lazy" decoding="async">
-        </div>
-        <div class="project-body">
-          <time datetime="2026-12-21">21 December 2026</time>
-          <h2>A little Christmas</h2>
-          <p>An interactive particle tree with snowfall, wrapped gifts, and 16 photo memories.</p>
-          <ul class="tags" aria-label="Project tags">
-            <li><span class="tag">Creative coding</span></li>
-            <li><span class="tag">Interactive</span></li>
-            <li><span class="tag">WebGL</span></li>
-          </ul>
-          <a class="visit" href="./christmas-tree/">Open project <span aria-hidden="true">↗</span></a>
-        </div>
+        <a class="project-link">
+          <div class="preview">
+            <img alt="" loading="lazy" decoding="async">
+          </div>
+          <div class="project-body">
+            <svg class="project-arrow" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg>
+            <h2></h2>
+            <p></p>
+            <div class="tags" aria-label="Project tags"></div>
+            <time></time>
+          </div>
+        </a>
       </li>
-    </ul>
-    <p id="empty-results" class="empty" hidden>No projects match these filters.</p>
+    </template>
   </main>
 </body>
 </html>

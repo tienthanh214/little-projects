@@ -1,64 +1,106 @@
-const form = document.getElementById('archive-filters');
-const search = document.getElementById('search');
-const year = document.getElementById('year');
-const tag = document.getElementById('tag');
+const filters = document.getElementById('archive-filters');
+const yearFilters = document.getElementById('year-filters');
+const tagFilters = document.getElementById('tag-filters');
 const list = document.getElementById('project-list');
+const template = document.getElementById('project-card');
 const count = document.getElementById('result-count');
 const empty = document.getElementById('empty-results');
 const clear = document.getElementById('clear-filters');
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
-const normalize = text => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-const projects = [...list.children].map(card => {
-  const date = card.querySelector('time').dateTime;
-  const tags = [...card.querySelectorAll('.tag')].map(label => {
-    const name = label.textContent.trim();
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = label.className;
-    button.textContent = name;
-    button.addEventListener('click', () => {
-      tag.value = tag.value === name ? '' : name;
-      updateResults();
-    });
-    label.replaceWith(button);
-    return { name, button };
-  });
-  return { card, date, title: normalize(card.querySelector('h2').textContent), tags };
-});
-
-projects.sort((a, b) => b.date.localeCompare(a.date));
-for (const { card } of projects) list.append(card);
-
-const years = [...new Set(projects.map(({ date }) => date.slice(0, 4)))];
-const tags = [...new Set(projects.flatMap(project => project.tags.map(({ name }) => name)))];
-for (const value of years) year.add(new Option(value, value));
-for (const value of tags.sort((a, b) => a.localeCompare(b))) tag.add(new Option(value, value));
-
-function updateResults() {
-  const query = normalize(search.value);
-  let matches = 0;
-  for (const project of projects) {
-    const match = project.title.includes(query) &&
-      (!year.value || project.date.startsWith(year.value)) &&
-      (!tag.value || project.tags.some(({ name }) => name === tag.value));
-    project.card.hidden = !match;
-    for (const { name, button } of project.tags) {
-      button.setAttribute('aria-pressed', String(name === tag.value));
-    }
-    matches += Number(match);
+async function loadProjects() {
+  try {
+    const response = await fetch('./projects.json');
+    if (!response.ok) throw new Error(`Project list returned HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    document.getElementById('archive-error').hidden = false;
+    console.error(error);
+    return null;
   }
-  count.textContent = `${matches} ${matches === 1 ? 'project' : 'projects'}`;
-  empty.hidden = matches > 0;
-  clear.hidden = !(search.value || year.value || tag.value);
 }
 
-form.addEventListener('submit', event => event.preventDefault());
-form.addEventListener('input', updateResults);
-clear.addEventListener('click', () => {
-  form.reset();
+function renderProject(project) {
+  const card = template.content.firstElementChild.cloneNode(true);
+  const link = card.querySelector('a');
+  link.href = project.href;
+  link.setAttribute('aria-label', project.title);
+  card.querySelector('h2').textContent = project.title;
+  card.querySelector('p').textContent = project.description;
+
+  const date = card.querySelector('time');
+  date.dateTime = project.created;
+  date.textContent = dateFormat.format(new Date(project.created));
+
+  if (project.cover) {
+    const image = card.querySelector('img');
+    image.src = project.cover;
+    image.alt = project.coverAlt;
+  } else {
+    card.querySelector('.preview').remove();
+    link.classList.add('no-cover');
+  }
+
+  const tags = card.querySelector('.tags');
+  for (const title of project.tags) {
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = title;
+    tags.append(tag);
+  }
+  tags.hidden = !project.tags.length;
+  return card;
+}
+
+const manifest = await loadProjects();
+if (manifest) {
+  const projects = manifest.map(project => ({ ...project, card: renderProject(project) }));
+  list.append(...projects.map(({ card }) => card));
+
+  const years = [...new Set(projects.map(({ created }) => created.slice(0, 4)))];
+  const tags = [...new Set(projects.flatMap(project => project.tags))].sort((a, b) => a.localeCompare(b));
+  const selection = { year: '', tag: '' };
+
+  function addChips(group, key, values) {
+    if (!values.length) group.parentElement.hidden = true;
+    for (const value of values) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'filter-chip';
+      chip.dataset.value = value;
+      chip.textContent = value;
+      chip.addEventListener('click', () => {
+        selection[key] = selection[key] === value ? '' : value;
+        updateResults();
+      });
+      group.append(chip);
+    }
+  }
+
+  function updateResults() {
+    let matches = 0;
+    for (const project of projects) {
+      const match = (!selection.year || project.created.startsWith(selection.year)) &&
+        (!selection.tag || project.tags.includes(selection.tag));
+      project.card.hidden = !match;
+      matches += Number(match);
+    }
+    for (const chip of yearFilters.children) chip.setAttribute('aria-pressed', String(chip.dataset.value === selection.year));
+    for (const chip of tagFilters.children) chip.setAttribute('aria-pressed', String(chip.dataset.value === selection.tag));
+    count.textContent = `${matches} ${matches === 1 ? 'project' : 'projects'}`;
+    empty.hidden = matches > 0;
+    clear.hidden = !(selection.year || selection.tag);
+  }
+
+  addChips(yearFilters, 'year', years);
+  addChips(tagFilters, 'tag', tags);
+  clear.addEventListener('click', () => {
+    selection.year = '';
+    selection.tag = '';
+    updateResults();
+    filters.querySelector('button')?.focus();
+  });
+  filters.hidden = !projects.length;
+  if (!projects.length) empty.textContent = 'No projects yet.';
   updateResults();
-  search.focus();
-});
-form.hidden = false;
-document.getElementById('archive-meta').hidden = false;
-updateResults();
+}

@@ -1,13 +1,35 @@
-# Little Projects
+# Fun Corner
 
-A collection of small creative projects.
+Small apps, creative experiments, and keepsakes.
 
-| Project | Description |
-| --- | --- |
-| [A little Christmas](./christmas-tree/) | An interactive particle tree with snowfall, wrapped gifts, and photo memories. |
+## Add a project
+
+Create a folder at the repository root with an `index.html` and a `project.json`. Keep the page's asset URLs relative. For example:
+
+```json
+{
+  "title": "My new project",
+  "description": "A short description for the archive card.",
+  "created": "2026-12-21",
+  "tags": ["Creative coding", "Interactive"],
+  "cover": "images/preview.jpg",
+  "coverAlt": "A description of the preview image"
+}
+```
+
+Put the cover image in the project folder. `tags`, `cover`, and `coverAlt` are optional. The folder name determines its URL. The build discovers the project, sorts by creation date, and updates the Year and Tags filters automatically.
 
 ## Preview locally
 
-Run `python3 -m http.server 8765 --bind 127.0.0.1` from the repository root and open [the collection](http://127.0.0.1:8765/).
+From the repository root:
 
-Give each new project its own folder with an `index.html`. Keep its asset URLs relative, then copy a project card in the root `index.html` and update its title, link, thumbnail, tags, and `<time datetime="YYYY-MM-DD">` creation date. The archive sorts newest first and builds its year and tag filters from those cards. GitHub Pages can publish the repository root directly with no build command.
+```sh
+python3 scripts/build_archive.py
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Open [the archive](http://127.0.0.1:8765/). Run the build again after adding or editing project metadata, then refresh.
+
+## Publish
+
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The `Publish Fun Corner` workflow builds the archive from the tracked files on each push to `main`.

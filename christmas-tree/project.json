@@ -1,0 +1,8 @@
+{
+  "title": "A little Christmas",
+  "description": "An interactive particle tree with snowfall, wrapped gifts, and 16 photo memories.",
+  "created": "2026-12-21",
+  "tags": ["Creative coding", "Interactive", "WebGL"],
+  "cover": "cover.jpg",
+  "coverAlt": "A glowing Christmas tree with snow and wrapped gifts"
+}
