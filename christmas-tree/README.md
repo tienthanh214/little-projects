@@ -15,7 +15,7 @@ Open [the local preview](http://127.0.0.1:8765/christmas-tree/). Python serves t
 ## Make it yours
 
 - Edit `content.js` to change photo order, the Christmas note, and the animation timings. Add optional `caption` and `date` strings to any photo. Each tree placement’s `photo` is its position in the photo list, counting from zero.
-- Put new originals in `assets/` and small JPEG copies with matching filenames in `assets/thumbs/`. On macOS, create a pixel thumbnail with `sips -Z 42 assets/new-photo.jpg --out assets/thumbs/new-photo.jpg`.
+- Add a full-size WebP in `assets/` and a matching WebP in `assets/thumbs/` with its longest side set to 42 pixels. Set the photo's `file` in `content.js` to the WebP filename. The tree loads the tiny thumbnails first and fetches the full-size photo when a visitor opens it.
 - Edit the headline and dedication in `index.html`.
 
 ## Share one link

@@ -1,4 +1,4 @@
-import { letter, ornaments, photos, timing } from './content.js';
+import { letter, ornaments, photos, timing } from './content.js?v=webp-1';
 import { TOPPER_Y, PITCH, REST_ANGLE, TAU, clamp, crownRadius, makeTree, mix, project, smooth } from './geometry.js';
 import { createRenderer, createStillRenderer } from './renderer.js';
 import { createSky } from './sky.js';
