@@ -1,3 +1,5 @@
+import { archiveUrl, goatcounterUrl, pagePath } from './goatcounter.js';
+
 const filters = document.getElementById('archive-filters');
 const yearFilters = document.getElementById('year-filters');
 const tagFilters = document.getElementById('tag-filters');
@@ -52,10 +54,35 @@ function renderProject(project) {
   return card;
 }
 
+async function showViews(card) {
+  const href = card.querySelector('.project-link').getAttribute('href');
+  const path = pagePath(new URL(href, archiveUrl));
+  try {
+    const response = await fetch(`${goatcounterUrl}/counter/${encodeURIComponent(path)}.json`);
+    // GoatCounter sends a zero count with HTTP 404 until a path has recorded visits.
+    if (!response.ok && response.status !== 404) return;
+    const { count } = await response.json();
+    if (typeof count !== 'string' || !/^\d/.test(count)) return;
+    const views = card.querySelector('.project-views');
+    views.querySelector('.view-label').textContent = `${count} ${count === '1' ? 'view' : 'views'}`;
+    views.hidden = false;
+  } catch {
+    // The archive stays usable if an ad blocker or network failure blocks the counter.
+  }
+}
+
 const manifest = await loadProjects();
 if (manifest) {
   const projects = manifest.map(project => ({ ...project, card: renderProject(project) }));
   list.append(...projects.map(({ card }) => card));
+  const visibleCards = new IntersectionObserver((entries, observer) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      void showViews(target);
+    }
+  });
+  for (const { card } of projects) visibleCards.observe(card);
 
   const years = [...new Set(projects.map(({ created }) => created.slice(0, 4)))];
   const tags = [...new Set(projects.flatMap(project => project.tags))].sort((a, b) => a.localeCompare(b));

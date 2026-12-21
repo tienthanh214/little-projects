@@ -4,6 +4,7 @@ import argparse
 from datetime import date
 import json
 from pathlib import Path
+import re
 import tempfile
 from urllib.parse import quote
 
@@ -53,14 +54,28 @@ def load_project(config):
     return project
 
 
+def add_analytics(page, src):
+    script = f'<script type="module" src="{src}"></script>'
+    html = page.read_text(encoding="utf-8")
+    if script in html:
+        return
+    html, inserted = re.subn(r"</head\s*>", lambda match: f"  {script}\n{match[0]}",
+                             html, count=1, flags=re.IGNORECASE)
+    page.write_text(html if inserted else f"{html.rstrip()}\n{script}\n", encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
-    root = parser.parse_args().root.resolve()
+    parser.add_argument("--analytics", action="store_true", help="add pageview tracking to published pages")
+    args = parser.parse_args()
+    root = args.root.resolve()
     projects = []
+    project_pages = []
     for config in sorted(root.glob("*/project.json")):
         try:
             projects.append(load_project(config))
+            project_pages.append(config.parent / "index.html")
         except (OSError, ValueError) as error:
             parser.exit(1, f"{config.relative_to(root)}: {error}\n")
 
@@ -72,6 +87,11 @@ def main():
     Path(output.name).replace(manifest)
     manifest.chmod(0o644)
     print(f"Indexed {len(projects)} project(s) in {manifest}")
+
+    if args.analytics:
+        add_analytics(root / "index.html", "./analytics.js")
+        for page in project_pages:
+            add_analytics(page, "../analytics.js")
 
 
 if __name__ == "__main__":

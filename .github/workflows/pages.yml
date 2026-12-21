@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/fun-corner"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/fun-corner"
-          python3 scripts/build_archive.py --root "$RUNNER_TEMP/fun-corner"
+          python3 scripts/build_archive.py --root "$RUNNER_TEMP/fun-corner" --analytics
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/fun-corner

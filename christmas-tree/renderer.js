@@ -1,4 +1,4 @@
-import { TOPPER_Y, PITCH, project, smooth } from './geometry.js';
+import { TOPPER_Y, PITCH, project, smooth } from './geometry.js?v=garland-2';
 import { timing } from './content.js';
 
 const vertexSource = `
@@ -12,6 +12,7 @@ uniform vec4 uCues;
 uniform vec2 uRise;
 uniform vec2 uSnowbank;
 uniform vec2 uGarland;
+uniform vec2 uGarlandTwinkle;
 uniform vec2 uLights;
 uniform vec2 uGifts;
 uniform mediump float uGlow;
@@ -60,11 +61,13 @@ void main() {
     float draw = clamp((age - uGarland.x) / (uGarland.y - uGarland.x), 0.0, 1.0);
     alpha = smoothstep(-.012, .016, draw - cue) * step(uGarland.x, age);
     float head = exp(-abs(draw - cue) * 65.0) * sin(draw * 3.1416);
-    color *= .80 + .17 * seed + .09 * tremble * motion + 1.3 * head;
+    float twinkle = uGarlandTwinkle.y * bell((cue - uGarlandTwinkle.x) * 46.0);
+    color *= .80 + .17 * seed + .09 * tremble * motion + 1.3 * head + .53 * twinkle;
+    color += vec3(.14, .08, .02) * twinkle;
     size *= 1.0 + head * .65;
     if (uGlow > 0.5) {
-      alpha *= (seed > .962 ? .27 : .10) + head * .67;
-      size *= 5.5 + 9.0 * head;
+      alpha *= (seed > .962 ? .27 : .10) + head * .67 + twinkle * .24;
+      size *= 5.5 + 9.0 * head + twinkle * 1.35;
     }
   } else if (kind == 2.0) {
     float pop = max(0.0, age - mix(uLights.x, uLights.y, cue));
@@ -237,7 +240,7 @@ export function createRenderer(canvas, points) {
     gl.vertexAttribPointer(location, size, gl.FLOAT, false, 40, offset);
   }
   const uniform = {};
-  for (const name of ['Viewport', 'View', 'Rotation', 'Cues', 'Rise', 'Snowbank', 'Garland', 'Lights', 'Gifts', 'Glow']) {
+  for (const name of ['Viewport', 'View', 'Rotation', 'Cues', 'Rise', 'Snowbank', 'Garland', 'GarlandTwinkle', 'Lights', 'Gifts', 'Glow']) {
     uniform[name] = gl.getUniformLocation(program, 'u' + name);
   }
   gl.uniform2f(uniform.Garland, ...timing.garland);
@@ -257,11 +260,12 @@ export function createRenderer(canvas, points) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform3f(uniform.Viewport, width, height, ratio);
     },
-    draw(view, cosine, sine, age, time, motion) {
+    draw(view, cosine, sine, age, time, motion, garlandCue, garlandTwinkle) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform3f(uniform.View, view.x, view.base, view.scale);
       gl.uniform2f(uniform.Rotation, cosine, sine);
       gl.uniform4f(uniform.Cues, age, time, Number(motion), timing.topper);
+      gl.uniform2f(uniform.GarlandTwinkle, garlandCue, garlandTwinkle);
       gl.uniform1f(uniform.Glow, 0);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.drawArrays(gl.POINTS, 0, points.length / 10);

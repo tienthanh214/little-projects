@@ -1,4 +1,4 @@
-import { clamp, randomSource, smooth, TAU } from './geometry.js';
+import { clamp, randomSource, smooth, TAU } from './geometry.js?v=garland-2';
 
 export function createSky(canvas, foreground, compact) {
   const ctx = canvas.getContext('2d');

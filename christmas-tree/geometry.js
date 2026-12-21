@@ -1,4 +1,6 @@
 export const TAU = Math.PI * 2;
+export const GARLAND_START = .95;
+export const GARLAND_TURNS = 5.12;
 export const PITCH = 0.205;
 export const TOPPER_Y = 5.36;
 export const REST_ANGLE = 0.07;
@@ -91,7 +93,7 @@ export function makeTree(detail) {
   const garlandCount = Math.round(2900 * detail);
   for (let i = 0; i < garlandCount; i++) {
     const t = i / garlandCount;
-    const a = .95 + t * TAU * 5.12;
+    const a = GARLAND_START + t * TAU * GARLAND_TURNS;
     const y = .61 + t * 4.1 + Math.sin(a * 1.93) * .038 + spread() * .065;
     const r = crownRadius(y) * (.992 + .044 * Math.cos(a * 2.08)) + .065 + spread() * .044;
     point(Math.cos(a) * r, y, Math.sin(a) * r, pick(gold), mix(.8, 2.65, random() ** 1.5), 1, t);

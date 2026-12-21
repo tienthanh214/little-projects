@@ -1,7 +1,7 @@
 import { letter, ornaments, photos, timing } from './content.js?v=webp-1';
-import { TOPPER_Y, PITCH, REST_ANGLE, TAU, clamp, crownRadius, makeTree, mix, project, smooth } from './geometry.js';
-import { createRenderer, createStillRenderer } from './renderer.js';
-import { createSky } from './sky.js';
+import { GARLAND_START, GARLAND_TURNS, TOPPER_Y, PITCH, REST_ANGLE, TAU, clamp, crownRadius, makeTree, mix, project, smooth } from './geometry.js?v=garland-2';
+import { createRenderer, createStillRenderer } from './renderer.js?v=garland-2';
+import { createSky } from './sky.js?v=garland-2';
 
 const byId = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -40,6 +40,13 @@ let stageTop = 0;
 let focusReturn = null;
 let pointerOver = false;
 let selected = null;
+const glintDuration = 2.2;
+const garlandTwinkleDuration = 1.25;
+let glinting = null;
+let nextGlint = 0;
+let nextGarlandTwinkle = 0;
+let garlandTwinkleStart = -Infinity;
+let garlandTwinkleCue = 0;
 
 const attachments = ornaments.filter(({ photo }) => photos[photo]).map(({ photo, y, angle: heading, tilt }) => {
   const button = document.createElement('button');
@@ -56,7 +63,11 @@ const attachments = ornaments.filter(({ photo }) => photos[photo]).map(({ photo,
   img.draggable = false;
   img.addEventListener('error', () => { img.src = photoPath(photos[photo]); }, { once: true });
   img.src = photoPath(photos[photo], true);
-  frame.append(img);
+  const glint = document.createElement('span');
+  glint.className = 'frame-glint';
+  glint.setAttribute('aria-hidden', 'true');
+  frame.style.setProperty('--glint-duration', `${glintDuration}s`);
+  frame.append(img, glint);
   button.append(frame);
   button.addEventListener('click', event => {
     if (!event.detail || performance.now() >= ignoredClick) openMemory(photo, button);
@@ -64,7 +75,10 @@ const attachments = ornaments.filter(({ photo }) => photos[photo]).map(({ photo,
   byId('ornaments').append(button);
   const radius = crownRadius(y) * .96 + .105;
   const aspect = photoAspect(photos[photo]);
-  return { button, frame, aspect, x: Math.cos(heading) * radius, y, z: Math.sin(heading) * radius, radius };
+  return {
+    button, frame, aspect, frontSince: null, facing: 0, lastGlint: -Infinity,
+    x: Math.cos(heading) * radius, y, z: Math.sin(heading) * radius, radius,
+  };
 });
 
 function idlePose() {
@@ -124,6 +138,72 @@ function snowLine() {
   return stageTop + view.base + view.scale * .53;
 }
 
+function clearGlint() {
+  glinting?.button.classList.remove('is-glinting');
+  glinting = null;
+}
+
+function updateIdleHighlights() {
+  const sceneBusy = age < complete || !moving() || gesture || memory.open || letterDialog.open;
+  if (sceneBusy) {
+    clearGlint();
+    nextGlint = time + .55;
+    nextGarlandTwinkle = time + 3.35;
+    garlandTwinkleStart = -Infinity;
+    return 0;
+  }
+
+  if (time >= nextGarlandTwinkle) {
+    clearGlint();
+    garlandTwinkleStart = time;
+    // Pick one turn and a position near its visible front arc.
+    const front = (Math.PI / 2 - angle - GARLAND_START) / TAU;
+    const turn = Math.floor(Math.random() * Math.floor(GARLAND_TURNS));
+    const offset = (Math.random() - .5) * .24;
+    garlandTwinkleCue = clamp((turn + front - Math.floor(front) + offset) / GARLAND_TURNS, .025, .975);
+    nextGarlandTwinkle = time + 4 + Math.random() * .6;
+    nextGlint = time + garlandTwinkleDuration + .19;
+  }
+  const garlandProgress = (time - garlandTwinkleStart) / garlandTwinkleDuration;
+  if (garlandProgress < 1) {
+    return smooth(0, .44, garlandProgress) * (1 - smooth(.44, 1, garlandProgress));
+  }
+
+  if (pointerOver || document.activeElement?.matches('.ornament:focus-visible, .topper:focus-visible')) {
+    clearGlint();
+    nextGlint = Math.max(nextGlint, time + .8);
+    return 0;
+  }
+
+  if (glinting && (glinting.frontSince === null || time - glinting.lastGlint >= glintDuration)) clearGlint();
+  if (time < nextGlint || time + glintDuration + .2 > nextGarlandTwinkle) return 0;
+
+  // A frame that has just turned into view gets first choice of the next gap.
+  let candidate = null;
+  let candidateIsNew = false;
+  for (const ornament of attachments) {
+    if (ornament.frontSince === null || time - ornament.frontSince < .13 || time - ornament.lastGlint < 7.5) continue;
+    const recentlyArrived = time - ornament.frontSince < 4.8;
+    const winsTie = candidate && (ornament.lastGlint < candidate.lastGlint ||
+      (ornament.lastGlint === candidate.lastGlint && ornament.facing > candidate.facing));
+    if (!candidate || (recentlyArrived && !candidateIsNew) || (recentlyArrived === candidateIsNew && winsTie)) {
+      candidate = ornament;
+      candidateIsNew = recentlyArrived;
+    }
+  }
+  if (!candidate) {
+    nextGlint = time + .16;
+    return 0;
+  }
+
+  clearGlint();
+  glinting = candidate;
+  candidate.lastGlint = time;
+  candidate.button.classList.add('is-glinting');
+  nextGlint = time + 3.55;
+  return 0;
+}
+
 function render() {
   const zoom = mix(.953, 1, smooth(timing.topper - .5, complete - .33, age));
   const scale = Math.min(stageWidth / 5.35, stageHeight / 6.35) * zoom;
@@ -146,7 +226,6 @@ function render() {
   const cosine = Math.cos(angle);
   const sine = Math.sin(angle);
   const staticMotion = reducedMotion.matches || still;
-  renderer.draw(view, cosine, sine, age, time, !staticMotion);
   sky.draw(staticMotion ? 0 : time, snowLine());
   if (frameAge !== age) {
     frameAge = age;
@@ -157,15 +236,20 @@ function render() {
   for (let i = 0; i < attachments.length; i++) {
     const ornament = attachments[i];
     const location = project(view, ornament.x, ornament.y, ornament.z, cosine, sine);
-    const visibleSide = smooth(.12, .51, location.facing / ornament.radius);
+    ornament.facing = location.facing / ornament.radius;
+    const visibleSide = smooth(.12, .51, ornament.facing);
     const since = age - mix(...timing.photos, i / Math.max(1, attachments.length - 1));
     const revealed = smooth(0, .42, since);
+    if (revealed < .98 || ornament.facing < .46) ornament.frontSince = null;
+    else if (ornament.facing >= .54) ornament.frontSince ??= time;
     const pop = .62 + .38 * revealed + .13 * Math.sin(revealed * Math.PI);
     positionButton(ornament.button, location, visibleSide * revealed, pop);
     if (!ornament.button.hidden) ornament.button.style.zIndex = Math.round(30 + location.depth * 26);
   }
   const bow = project(view, 0, TOPPER_Y + .074 + (staticMotion ? 0 : .022 * Math.sin(time * 2.15)), 0);
   positionButton(topper, bow, smooth(timing.topper, timing.topper + .64, age), 1);
+  const garlandTwinkle = updateIdleHighlights();
+  renderer.draw(view, cosine, sine, age, time, !staticMotion, garlandTwinkleCue, garlandTwinkle);
 }
 
 function moving() {
@@ -339,8 +423,16 @@ replay.addEventListener('click', () => {
   if (reducedMotion.matches) idlePose();
   else {
     sky.clearFlurries();
+    clearGlint();
+    for (const ornament of attachments) {
+      ornament.lastGlint = -Infinity;
+      ornament.frontSince = null;
+    }
     age = 0;
     time = 0;
+    nextGlint = 0;
+    nextGarlandTwinkle = 0;
+    garlandTwinkleStart = -Infinity;
     previousFrame = null;
     angle = REST_ANGLE - .54;
     velocity = 0;

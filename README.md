@@ -33,3 +33,7 @@ Open [the archive](http://127.0.0.1:8765/). Run the build again after adding or 
 ## Publish
 
 Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The `Publish Fun Corner` workflow builds the archive from the tracked files on each push to `main`.
+
+## Analytics
+
+The publishing build adds GoatCounter to the archive and every discovered project's entry page. It uses the same dashboard and five-second delay as `mysite`. Dashboard paths start with `/tienthanh214.github.io/little-projects` so they stay distinct from blog pages. Project cards display counts from GoatCounter’s public visitor-counter endpoint. Local previews can read those counts without recording visits.
