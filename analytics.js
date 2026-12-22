@@ -1,4 +1,4 @@
-import { archiveUrl, goatcounterUrl, pagePath } from './goatcounter.js';
+import { archiveUrl, goatcounterUrl, pagePath } from './goatcounter.js?v=paths-1';
 
 if (location.origin === archiveUrl.origin &&
     (location.pathname === archiveUrl.pathname.slice(0, -1) || location.pathname.startsWith(archiveUrl.pathname))) {

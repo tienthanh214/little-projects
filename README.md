@@ -36,4 +36,4 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 
 ## Analytics
 
-The publishing build adds GoatCounter to the archive and every discovered project's entry page. It uses the same dashboard and five-second delay as `mysite`. Dashboard paths start with `/tienthanh214.github.io/little-projects` so they stay distinct from blog pages. Project cards display counts from GoatCounter’s public visitor-counter endpoint. Local previews can read those counts without recording visits.
+The publishing build adds GoatCounter to the archive and every discovered project's entry page. It uses the same dashboard and five-second delay as `mysite`. GoatCounter records the archive as `/little-projects` and each project under that path. Project cards display counts from GoatCounter’s public visitor-counter endpoint. Local previews can read those counts without recording visits.

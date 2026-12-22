@@ -89,9 +89,9 @@ def main():
     print(f"Indexed {len(projects)} project(s) in {manifest}")
 
     if args.analytics:
-        add_analytics(root / "index.html", "./analytics.js")
+        add_analytics(root / "index.html", "./analytics.js?v=paths-1")
         for page in project_pages:
-            add_analytics(page, "../analytics.js")
+            add_analytics(page, "../analytics.js?v=paths-1")
 
 
 if __name__ == "__main__":

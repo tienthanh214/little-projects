@@ -1,4 +1,4 @@
-import { archiveUrl, goatcounterUrl, pagePath } from './goatcounter.js';
+import { archiveUrl, goatcounterUrl, pagePath } from './goatcounter.js?v=paths-1';
 
 const filters = document.getElementById('archive-filters');
 const yearFilters = document.getElementById('year-filters');
