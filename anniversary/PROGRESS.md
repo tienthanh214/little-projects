@@ -26,7 +26,7 @@ In the final garden, drag, scroll, or use the arrow keys to travel. Tap nearby g
 
 Edit [content.js](version-b/content.js). The `words` object holds the greeting, optional name (overrides the greeting), signature, anniversaryDate, opening, bloom, headline, subtitle, closing, letter paragraphs and prompts. The letter and featured captions are drafts. Blank fields are hidden.
 
-Each `photo(id, role, caption, date)` entry in `memories` uses the original basename. Move entire entries to change the album and garden order. The featured viewer browses the six `featured` entries in list order. Use one `finale` and set ordinary photos to `memory`. All named roles were available. The approved particle portrait’s outline is drawn for the current finale photograph. When replacing it, update the outline in [portrait.js](version-b/portrait.js) to match.
+Each `photo(id, role, caption, date)` entry in `memories` uses the original basename. Move entire entries to change the album and garden order. The featured viewer browses the six `featured` entries in list order. Use one `finale` and set ordinary photos to `memory`. All named roles were available. The Moonlit Painting portrait traces the current couple photograph and uses finer stardust samples around the eyes, expressions and hairline. When replacing the finale photo, update the outline and face sampling regions in [portrait.js](version-b/portrait.js).
 
 For new images, run [prepare.cjs](prepare.cjs) from `anniversary/` with Node, Sharp 0.34.5 and macOS sips for HEIC. Pass a private source folder outside the repository. The script writes display images and thumbnails capped at 300 kB each and prints starter entries for manual merging. Keep personalized captions and remove stale derivatives before sharing.
 

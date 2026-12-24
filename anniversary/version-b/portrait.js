@@ -1,61 +1,127 @@
 import * as T from './vendor/three.module.min.js';
 import { finale } from './content.js';
 import { batch, seed, shader } from './common.js';
-import { additive } from './sparkles.js';
 
-// One outline follows the linked arms and shoulders in the new finale (600 × 828).
-const masks = [
-  'M210 503 Q215 464 224 432 Q228 412 241 412 L250 394 Q260 356 286 370 Q304 376 293 402 L282 423 Q289 416 311 409 L312 397 Q306 393 309 381 Q308 355 326 356 Q347 354 346 382 Q351 391 341 401 L343 409 Q375 416 380 436 Q399 470 387 521 L364 551 L289 561 L250 553 Z',
-];
+// Trace the photographed hairlines, shoulders, and linked silhouettes in 600 × 828 coordinates.
+const outline = 'M208 501 Q209 477 216 452 Q218 432 225 421 Q230 411 243 412 Q247 410 252 402 Q255 393 257 384 Q258 376 264 371 Q270 367 276 367 Q283 367 287 373 Q292 375 294 383 Q296 394 295 402 Q294 414 288 428 Q298 415 313 410 Q315 404 313 398 Q307 399 308 390 L309 383 Q309 379 309 375 Q308 368 313 364 Q318 359 323 358 Q328 355 334 357 Q339 358 342 362 Q346 365 346 372 Q348 377 346 384 Q350 388 348 394 Q346 398 342 397 L342 408 Q351 411 360 414 Q374 419 380 429 Q392 445 393 483 Q394 514 376 539 L358 551 Q315 563 263 551 L229 542 L222 517 Z';
+const settings = {
+  faceContrast: 1.5,
+  fadeAt: 460,
+  edgeLoss: 0.12,
+  grain: 0.097,
+  shadows: [0.17, 0.15, 0.23],
+  pearl: [0.81, 0.83, 0.96],
+  rose: [0.88, 0.53, 0.67],
+  palette: 0.56,
+  faceExposure: 0.96,
+  fabricExposure: 0.73,
+  warm: [0.99, 1.005, 1.045],
+  scatter: 30,
+  bodyStep: 0.81,
+  faceStep: 0.4,
+  shimmer: 0.28,
+  bodyWidth: 3.34,
+  faceWidth: 2.19,
+  shape: 0.035,
+  core: 0.21,
+  raised: 0.07,
+};
+
 export async function portrait(targets) {
-  const pic = new Image();
-  pic.src = finale.src;
-  await pic.decode();
+  const photo = new Image();
+  photo.src = finale.src;
+  await photo.decode();
   const canvas = document.createElement('canvas');
-  canvas.width = 600;
-  canvas.height = 828;
+  canvas.width = 1200;
+  canvas.height = 1656;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(pic, 0, 0, 600, 828);
-  const data = ctx.getImageData(0, 0, 600, 828).data;
-  ctx.clearRect(0, 0, 600, 828);
-  for (const path of masks) ctx.fill(new Path2D(path));
-  const mask = ctx.getImageData(0, 0, 600, 828).data;
-  const r = seed(4249),
-    rows = [],
-    s = T.MathUtils.smoothstep;
-  const inside = (x, y) => mask[((y | 0) * 600 + (x | 0)) * 4 + 3] > 120;
-  const light = (x, y) => {
-    const i = ((y | 0) * 600 + (x | 0)) * 4;
-    return (0.32 * data[i] + 0.56 * data[i + 1] + 0.12 * data[i + 2]) / 255;
-  };
-  // Irregular sampling preserves small contrasts in eyes and lips. The fabric
-  // has fewer points and an increasingly broken silhouette below the faces.
-  for (let y = 351; y < 555; y += 0.88)
-    for (let x = 206; x < 399; x += 0.88) {
-      const a = x + r() * 0.77,
-        b = y + r() * 0.77;
-      if (!inside(a, b)) continue;
-      const shirt = b > 413 && a > 283 && !(a < 300 && b > 461 && b < 508);
-      const edge = !inside(a + 2, b) || !inside(a - 2, b) || !inside(a, b + 2) || !inside(a, b - 2);
-      const fringe = edge ? 1 : !inside(a + 5, b) || !inside(a - 5, b) || !inside(a, b - 5) ? 0.43 : 0;
-      const dissolve = Math.max(s(b, 463, 539), fringe * (0.25 + 0.21 * r()));
-      if (r() < dissolve * 0.92 + (shirt ? 0.14 : 0)) continue;
-      const l = light(a, b);
-      const local = (light(a + 3, b) + light(a - 3, b) + light(a, b + 3) + light(a, b - 3)) * 0.25;
-      const lum = Math.min(1, Math.max(0, l + (l - local) * 0.92));
-      let value = shirt ? 0.044 + 0.232 * lum : 0.026 + 0.58 * s(lum, 0.34, 1);
-      if (edge) value += 0.088 + 0.16 * r();
-      value *= 0.77 + 0.41 * r();
-      const drift = dissolve * dissolve * (r() - 0.5) * 56;
-      const tint = shirt ? 0.65 + 0.17 * r() : lum < 0.19 ? 0.76 : r() * 0.32;
-      rows.push([a + drift, b + dissolve * r() * 39, value, r(), r(), tint, r(), r()]);
+  ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(2, 2);
+  ctx.fill(new Path2D(outline));
+  const mask = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const rand = seed(4249);
+  const rows = [];
+  const colors = [];
+  const smooth = T.MathUtils.smoothstep;
+  const clamp = (value) => T.MathUtils.clamp(value, 0, 1);
+  const mix = T.MathUtils.lerp;
+  const index = (x, y) => (Math.floor(y * 2) * canvas.width + Math.floor(x * 2)) * 4;
+  const inside = (x, y) => mask[index(x, y) + 3] > 127;
+  function light(x, y) {
+    const i = index(x, y);
+    return (0.266 * pixels[i] + 0.627 * pixels[i + 1] + 0.107 * pixels[i + 2]) / 255;
+  }
+
+  function faceRegion(x, y) {
+    const left = Math.hypot((x - 277) / 18, (y - 397) / 24);
+    const right = Math.hypot((x - 327) / 20, (y - 390) / 28);
+    return 1 - smooth(Math.min(left, right), 0.7, 1.3);
+  }
+  function sample(x, y, detailed) {
+    if (!inside(x, y)) return;
+    const edge = !inside(x + 2, y) || !inside(x - 2, y) || !inside(x, y + 2) || !inside(x, y - 2);
+    const dissolve = smooth(y, settings.fadeAt, 545);
+    if (rand() < dissolve * 0.97 + (edge ? settings.edgeLoss : 0)) return;
+    const i = index(x, y);
+    const luma = light(x, y);
+    const face = faceRegion(x, y);
+    const skin = face * smooth(luma, 0.20, 0.48);
+    const average = (light(x - 2.6, y) + light(x + 2.6, y) + light(x, y - 2.6) + light(x, y + 2.6)) * 0.25;
+    const detail = luma - average;
+    const eyeLine = x < 301 ? 388.5 : 382.4;
+    const eyeDetail = face * (1 - smooth(Math.abs(y - eyeLine), 2.3, 8.5));
+    const contrast = mix(mix(0.48, 0.83, face), settings.faceContrast, eyeDetail);
+    const tone = clamp(luma + detail * contrast * (detail > 0 ? 0.74 : 1));
+    const exposure = luma > 0.04 ? tone / luma : 1;
+    const grain = settings.grain * (1 - 0.91 * skin) * (rand() - 0.5);
+    const shadowWeight = 1 - smooth(luma, 0.12, 0.43);
+    const fabric = smooth(y, 420, 456);
+    const rose = smooth((pixels[i] - pixels[i + 1]) / 255, 0.18, 0.58);
+    const patch = Math.sin(x * 0.43 + Math.sin(y * 0.32)) * Math.sin(y * 0.38 - x * 0.16);
+    for (let channel = 0; channel < 3; channel++) {
+      const real = pixels[i + channel] / 255 * exposure;
+      const shadow = settings.shadows[channel] * (0.7 + 0.6 * tone + patch * 0.16);
+      const moonlit = mix(settings.pearl[channel], settings.rose[channel], rose) * (0.47 + 0.53 * tone);
+      const colored = mix(real, moonlit, settings.palette * (1 - face * 0.82));
+      const shaded = mix(colored, Math.max(colored * 0.8, shadow), shadowWeight * (1 - face * 0.38));
+      const color = shaded * mix(settings.faceExposure, settings.fabricExposure, fabric) + grain;
+      colors.push(clamp(color * mix(1, settings.warm[channel], skin)));
     }
+    const spread = dissolve * dissolve * settings.scatter;
+    rows.push([
+      x + spread * (rand() - 0.5),
+      y + spread * rand() * 0.66,
+      tone,
+      rand(),
+      rand(),
+      detailed ? 1 : 0,
+      rand(),
+      rand(),
+    ]);
+  }
+
+  // Keep grain visible on clothes while giving facial features overlapping
+  // fine samples from the original pixels.
+  for (let y = 351; y < 551; y += settings.bodyStep) {
+    for (let x = 204; x < 397; x += settings.bodyStep) {
+      if (faceRegion(x, y) > 0.5) continue;
+      sample(x + rand() * settings.bodyStep * 0.88, y + rand() * settings.bodyStep * 0.88, false);
+    }
+  }
+  for (let y = 357; y < 426; y += settings.faceStep) {
+    for (let x = 247; x < 350; x += settings.faceStep) {
+      if (faceRegion(x, y) <= 0.5) continue;
+      sample(x + rand() * settings.faceStep * 0.22, y + rand() * settings.faceStep * 0.22, true);
+    }
+  }
   const print = batch(
     rows,
     shader(
       `
- attribute vec3 origin,info;attribute vec2 size;
- varying vec3 glow;varying vec2 q;varying float twinkle;
+ attribute vec3 origin,info,pigment;attribute vec2 size;
+ varying vec3 glow;varying vec2 q;varying float twinkle,coverage,grain,settled;
  uniform vec3 buds[` +
         targets.length +
         `];
@@ -63,9 +129,9 @@ export async function portrait(targets) {
   float phase=size.x*6.283;
   float depth=info.z;
   vec2 span=vec2(min(.97/aspect,.853),min(.549,.715*aspect));
-  vec2 mid=vec2(0.,.168);
-  float scale=min(.00191,.00278*aspect);
-  vec2 offset=vec2(origin.x-300.,432.-origin.y)*scale;
+  vec2 mid=vec2(0.,.171);
+  float scale=min(.00217,.00312*aspect);
+  vec2 offset=vec2(origin.x-300.,430.-origin.y)*scale;
   offset*=1.+.003*sin(time*2.02);
   vec2 target=mid+offset/vec2(aspect,1.);
   float a=phase;
@@ -82,7 +148,7 @@ export async function portrait(targets) {
   vec2 inward=mix(launch,cloud,gather);
   inward+=sin(gather*3.14159)*vec2(-shape.y,shape.x)*span*.36;
   vec2 p=mix(inward,target,settle);
-  p+=spin*(.073*gather*(1.-settle)+.00051+.015*loose);
+  p+=spin*(.073*gather*(1.-settle)+.00028+.009*loose)*(1.-.68*info.x*settle);
   float release=smoothstep(94.+1.19*size.y,97.35+1.85*size.y,story);
   p+=spin*(.037+depth*.184)*release;
   vec3 root=buds[int(floor(min(depth,.999999)*float(` +
@@ -94,26 +160,47 @@ export async function portrait(targets) {
   float t=.86+.14*sin(phase*7.+time*(1.17+depth));
   float visible=smoothstep(start,start+1.32,story)*(1.-smoothstep(.62,1.,down));
   float resolved=settle*(1.-release);
-  float power=mix(.062*t,origin.z*(.91+.122*size.y)*t,resolved);
-  vec3 pigment=mix(vec3(1.,.506,.409),vec3(1.,.9,.728),smoothstep(.065,.775,origin.z));
-  pigment=mix(pigment,vec3(.823,.714,1.),smoothstep(.38,.88,info.x));
-  pigment=mix(pigment,mix(pearl,blush,info.z),1.-resolved);
-  twinkle=pow(max(0.,cos(phase*6.+time*1.48)),10.)*step(.94,size.y);
-  glow=pigment*visible*(power*(1.48-.18*portrait)+twinkle*.17);
-  float width=scale*mix(7.,3.42,resolved)*(.712+.60*depth);
+  float sizeVariation=mix(.72+.68*depth,1.,info.x);
+  vec3 dust=mix(pearl,blush,info.z)*.104;
+  float randomLight=pow(size.y,16.)*(1.-.93*info.x)*mix(.25,1.,smoothstep(.09,.52,origin.z));
+  vec3 lit=pigment*(.91+.09*t)+vec3(1.,.83,.77)*randomLight*${settings.shimmer.toFixed(3)};
+  glow=mix(dust,lit,resolved)*visible;
+  twinkle=pow(max(0.,cos(phase*6.+time*1.48)),12.)*step(.976,size.y)*visible*(1.-info.x);
+  coverage=resolved*visible;
+  grain=phase;
+  settled=resolved;
+  float width=scale*mix(6.1,mix(${settings.bodyWidth.toFixed(3)},${settings.faceWidth.toFixed(3)},info.x),resolved)*sizeVariation;
   q=position.xy*2.;
   gl_Position=vec4((p+position.xy*width/vec2(aspect,1.))*2.,0.,1.);
  }`,
       `
- varying vec3 glow;varying vec2 q;varying float twinkle;
+ varying vec3 glow;varying vec2 q;varying float twinkle,coverage,grain,settled;
  void main(){
-  float d=dot(q,q);
-  float k=1.39*exp(-d*17.)+.048*exp(-d*3.4)+twinkle*exp(-78.*abs(q.x*q.y)-d*3.);
-  gl_FragColor=vec4(glow*k,1.);
- }`,
-      { ...additive, depthTest: false, uniforms: { buds: { value: targets } } },
+  float angle=atan(q.y,q.x);
+  float radius=length(q);
+  float petals=${settings.shape.toFixed(3)}*(.64*sin(angle*3.+grain)+.36*cos(angle*5.-grain));
+  float pebble=1.-smoothstep(${settings.core.toFixed(3)},.69,radius+petals*settled);
+  float spark=exp(-radius*radius*15.);
+  float alpha=coverage*pebble;
+  float speck=1.+${settings.raised.toFixed(3)}*exp(-21.*dot(q-vec2(-.12,.16),q-vec2(-.12,.16)));
+  vec3 light=glow*mix(1.13*spark,pebble*speck,settled);
+  light+=vec3(1.,.76,.63)*twinkle*(.27*spark+.15*exp(-73.*abs(q.x*q.y)-radius*radius*5.));
+  gl_FragColor=vec4(light,alpha);
+ } `,
+      {
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        blending: T.CustomBlending,
+        blendSrc: T.OneFactor,
+        blendDst: T.OneMinusSrcAlphaFactor,
+        blendSrcAlpha: T.ZeroFactor,
+        blendDstAlpha: T.OneFactor,
+        uniforms: { buds: { value: targets } },
+      },
     ),
   );
+  print.geometry.setAttribute('pigment', new T.InstancedBufferAttribute(Float32Array.from(colors), 3));
   print.renderOrder = 9;
   return print;
 }
