@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#21203c" />
+    <title>Where Our Love Blooms · B</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="memories.css" />
+  </head>
+  <body>
+    <main>
+      <canvas aria-label="A cherry blossom tree in a meadow. Drag to look around."></canvas>
+      <div id="memories" aria-label="Our memories"></div>
+      <div id="tools">
+        <label title="Lighting">
+          <span>Sunset</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+          <select id="light" aria-label="Lighting">
+            <option>Dawn</option>
+            <option>Daylight</option>
+            <option selected>Sunset</option>
+            <option>Night</option>
+          </select>
+        </label>
+        <label title="Camera">
+          <span>Grove</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+          <select id="view" aria-label="Camera">
+            <option>Grove</option>
+            <option>Meadow</option>
+            <option>Open sky</option>
+          </select>
+        </label>
+        <label title="Graphics quality">
+          <svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 11-6Zm-10 11 10 6 10-6" /></svg>
+          <span>Auto</span>
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+          <select id="quality" aria-label="Graphics quality">
+            <option>Auto</option>
+            <option>High</option>
+            <option>Balanced</option>
+            <option>Low</option>
+          </select>
+        </label>
+      </div>
+      <div id="magic" role="group" aria-label="Preview effects">
+        <div class="switches">
+          <button aria-pressed="false" title="Dew, leaf glints and pollen">Shimmer</button>
+          <button aria-pressed="false" title="Illuminate falling petals">Petals</button>
+          <button aria-pressed="false" title="Tap the meadow to send a wave">Ripple</button>
+          <button aria-pressed="false" title="Continuous gold and rose streams">Stardust</button>
+          <button aria-pressed="false" title="Toggle all four effects">All</button>
+        </div>
+        <div class="actions">
+          <button id="awaken" title="Root light, falling petals, meadow bloom and stardust">
+            ▷ Awaken
+          </button>
+          <button id="rise" title="Rise, gather and disperse">▷ Play stardust</button>
+          <label
+            ><span>Balanced</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+            <select id="intensity" aria-label="Magic intensity">
+              <option>Subtle</option>
+              <option selected>Balanced</option>
+              <option>Spectacular</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <p id="hint">Tap a glowing flower</p>
+      <p id="loading" role="status">Opening the garden…</p>
+    </main>
+    <dialog aria-label="A memory">
+      <figure>
+        <button aria-label="Close photo">
+          <svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" /></svg>
+        </button>
+        <span role="status"></span>
+        <img hidden alt="A photograph from our year together" />
+        <figcaption></figcaption>
+      </figure>
+    </dialog>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

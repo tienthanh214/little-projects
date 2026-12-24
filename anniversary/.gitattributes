@@ -1,0 +1,2 @@
+# Keep this private preview out of the repository's git archive / Pages build.
+** export-ignore

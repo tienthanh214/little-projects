@@ -1,0 +1,149 @@
+#veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #121326;
+}
+#dedication {
+  top: 59%;
+}
+#dedication h1 {
+  font-size: clamp(26px, min(5.4vh, 5.9vw), 68px);
+}
+#envelope {
+  top: 82%;
+}
+#prompt.walk {
+  bottom: calc(var(--bottom) + 48px);
+}
+#prompt button {
+  pointer-events: auto;
+  padding: 0 16px;
+  font-size: 16px;
+  font-style: normal;
+  border-radius: 40px;
+  background: #17132988;
+  border: 1px solid #ffe6c552;
+}
+#prompt button:hover {
+  background: #623a57b8;
+}
+#home,
+#garden #album {
+  padding: 0 15px;
+}
+#gardenTime {
+  appearance: none;
+  text-align: center;
+  text-align-last: center;
+  border-radius: 24px;
+  border: 1px solid #ffe6c552;
+  background: #17132999;
+  backdrop-filter: blur(14px);
+  min-height: 44px;
+  padding: 0 11px;
+  font-size: 16px;
+  cursor: pointer;
+}
+#gardenTime option { background: #211e36; }
+@media (max-width: 400px) {
+  #garden { gap: 4px; }
+  #garden #album, #garden #home, #gardenTime { padding-inline: 8px; }
+  #garden #album { font-size: 16px; }
+}
+body.fallback #gardenTime { display: none; }
+#fly {
+  width: 72px;
+  height: 72px;
+  z-index: 1;
+}
+#fly i {
+  display: block;
+  margin: auto;
+  position: relative;
+  width: 11px;
+  height: 15px;
+  border-radius: 45% 45% 58% 58%;
+  background: linear-gradient(#9b6a45 5%, #ffd177 38%, #fff4be 74%);
+  box-shadow:
+    0 4px 10px 4px #ffcc5e,
+    0 5px 24px 9px #ffac4580,
+    0 5px 43px 15px #e6783860;
+  animation: glint 1.7s ease-in-out infinite alternate;
+}
+#fly i::before,
+#fly i::after {
+  content: '';
+  position: absolute;
+  width: 17px;
+  height: 9px;
+  right: 8px;
+  top: 1px;
+  border-radius: 75% 50% 12% 55%;
+  background: linear-gradient(26deg, #f7c88736, #fff4d9b0);
+  transform: rotate(25deg);
+  transform-origin: right center;
+  animation: flutter 0.16s ease-in-out infinite alternate;
+}
+#fly i::after {
+  right: auto;
+  left: 8px;
+  border-radius: 50% 75% 55% 12%;
+  transform: rotate(-25deg);
+  transform-origin: left center;
+  animation-name: flutter-right;
+}
+@keyframes flutter {
+  to { transform: rotate(-22deg) scaleX(0.66); }
+}
+@keyframes flutter-right {
+  to { transform: rotate(22deg) scaleX(0.66); }
+}
+#fly span {
+  position: absolute;
+  pointer-events: none;
+  top: calc(100% - 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  padding: 5px 13px;
+  border-radius: 24px;
+  background: #231828b8;
+  color: #fff2d4;
+  font-size: clamp(16px, 1.35vw, 21px);
+  font-style: italic;
+  white-space: nowrap;
+  transition: opacity 0.36s;
+}
+#fly.awaiting span {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (max-height: 520px) {
+  #envelope {
+    top: 87%;
+  }
+  #envelope svg {
+    width: 46px;
+  }
+  #dedication p {
+    margin-top: 3px;
+  }
+  #dedication h1 {
+    font-size: 6vh;
+  }
+  #verse {
+    bottom: 20%;
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  #dedication {
+    top: 55%;
+  }
+  #dedication p {
+    font-size: 16px;
+  }
+  #envelope {
+    top: 81%;
+  }
+}

@@ -1,4 +1,8 @@
 .DS_Store
 
-/reference/
 /projects.json
+references/
+# Personal photos and review stills for the private anniversary experience.
+/anniversary/version-b/photos/
+/anniversary/assets/
+/anniversary/studies/stills/

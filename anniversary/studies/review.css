@@ -1,0 +1,174 @@
+#tools {
+  position: fixed;
+  top: var(--top);
+  left: var(--side);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: calc(100% - var(--side) * 2 - 104px);
+  background: #14102791;
+  border: 1px solid #ffeddb33;
+  backdrop-filter: blur(16px);
+  border-radius: 22px;
+  z-index: 5;
+  font: 13px system-ui;
+  color: #fff6dc;
+}
+#tools :is(a, button, select) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-width: 40px;
+  min-height: 42px;
+  color: inherit;
+  text-decoration: none;
+}
+#tools button:hover,
+#tools a:hover {
+  color: #ffbd9a;
+}
+#fold,
+#replay {
+  font-size: 20px;
+}
+#tools select {
+  padding: 0 5px;
+  max-width: 135px;
+}
+#tools option {
+  background: #1e1b2e;
+}
+#tools.folded > :not(#fold) {
+  display: none;
+}
+#seek {
+  width: 116px;
+  cursor: pointer;
+  accent-color: #ffdaae;
+  margin: 0 12px;
+}
+#envelope {
+  top: 82%;
+}
+#dedication {
+  top: 59%;
+}
+#dedication h1 {
+  font-size: clamp(26px, min(5.4vh, 5.9vw), 68px);
+}
+#prompt.walk {
+  bottom: calc(var(--bottom) + 48px);
+}
+#home {
+  padding: 0 15px;
+}
+#garden {
+  gap: 8px;
+}
+#garden #album {
+  padding: 0 15px;
+}
+#tools a {
+  font-size: 16px;
+}
+@media (max-width: 760px) {
+  #tools {
+    width: 248px;
+    font-size: 12px;
+  }
+  #tools.folded {
+    width: auto;
+  }
+  #tools select {
+    flex: 1;
+    min-width: 54px;
+  }
+  #seek {
+    flex: 1;
+    min-width: 42px;
+    height: 30px;
+  }
+  #tools #light {
+    flex: auto;
+    min-height: 36px;
+  }
+}
+@media (max-height: 520px) {
+  #tools {
+    width: auto;
+    flex-wrap: nowrap;
+  }
+  #tools #light {
+    min-width: 85px;
+  }
+  #stage {
+    min-width: 98px !important;
+  }
+  #envelope {
+    top: 87%;
+  }
+  #envelope svg {
+    width: 46px;
+  }
+  #dedication p {
+    margin-top: 3px;
+  }
+  #dedication h1 {
+    font-size: 6vh;
+  }
+  #verse {
+    bottom: 20%;
+  }
+}
+
+@media (max-aspect-ratio: 3/5) {
+  #dedication {
+    top: 55%;
+  }
+  #dedication p {
+    font-size: 16px;
+  }
+  #envelope {
+    top: 81%;
+  }
+}
+#stage,
+#light {
+  border: 0;
+  appearance: none;
+  padding: 0 13px 0 6px !important;
+  background: linear-gradient(45deg, transparent 50%, #fff9 50%) right 4px center/5px 5px no-repeat;
+}
+#light {
+  margin-right: 7px;
+}
+#tools button,
+#tools select {
+  min-height: 44px;
+}
+@media (max-width: 415px) {
+  #tools #stage {
+    max-width: 105px;
+  }
+  #tools #light {
+    flex: 1;
+    min-width: 88px;
+  }
+  #seek {
+    width: 95px;
+  }
+  #tools {
+    max-width: calc(100% - 131px);
+  }
+}
+@media (max-width: 369px) {
+  #tools {
+    width: 184px;
+  }
+  #stage {
+    flex-basis: 100% !important;
+  }
+  #tools #light {
+    min-width: 76px;
+  }
+}

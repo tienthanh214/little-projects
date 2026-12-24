@@ -1,0 +1,7 @@
+# Meadow foliage texture
+
+Original scenery and botanical textures generated with the built-in imagegen tool. The prompts used text only. No personal photographs or reference files were uploaded. Runtime copies were encoded locally with Sharp 0.34.5 as WebP at quality 94. The flower sheet was resized to 1200 px wide.
+
+## version-b/field.webp
+
+Exquisite cinematic painterly fantasy, fine luminous brushwork of a lush romantic animated film, delicate natural details with warm rim light from the left and cool violet shadows, rich tonal depth. No text, no people, no UI. A transparent square atlas with four separate isolated tufts of meadow vegetation. 2x2 exactly even grid. Each quadrant contains a unique roughly square patch of lush wild grass as seen from ground level, dense at base and airy above, many varied curved blades, little leaves, wispy grass seed heads, wildflowers on thin curving stems, beautiful painterly detail. Top left tuft is just lush fresh green grass, varied leaves, no flowers. Top right tuft has many ivory daisy wildflowers with sunny gold centers. Bottom left has many light and dark pink cosmos wildflowers. Bottom right has upright lavender lupine spires and little pale yellow buttercups. Organic, natural arrangements and heights as in a wild meadow. No soil or ground planes or background, no cast shadows. All four clumps fully visible inside their quadrants with transparent gutters.

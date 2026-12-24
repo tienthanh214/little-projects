@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101128" />
+    <title>Where Our Love Blooms</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="memories.css" />
+    <link rel="stylesheet" href="story.css" />
+  </head>
+  <body>
+    <main>
+      <canvas id="world" aria-label="A cherry blossom garden. Drag to look around."></canvas>
+
+      <div id="veil" aria-hidden="true"></div>
+      <div id="memories"></div>
+      <div id="verse" role="status"></div>
+      <button id="dew" class="target" hidden aria-label="Touch the dew to water the seed"></button>
+
+      <button id="fly" class="target" hidden><i aria-hidden="true"></i><span></span></button>
+      <section id="dedication" hidden>
+        <h1></h1>
+        <p></p>
+        <small></small>
+      </section>
+      <button id="envelope" hidden>
+        <svg viewBox="0 0 100 74">
+          <rect x="3" y="7" width="94" height="61" rx="4" fill="#ffe5b2" />
+          <path d="M4 66L50 28L96 66" fill="#fff0d5" stroke="#d2966e" />
+          <path d="M4 9L50 44L96 9" fill="#fff8e9" stroke="#dda17b" />
+          <path d="M50 50C26 33 47 28 50 37C55 27 73 34 50 50" fill="#c56365" /></svg
+        ><span></span>
+      </button>
+      <div id="prompt"><span></span><button id="next" hidden></button></div>
+      <nav id="garden" hidden>
+        <button id="home">Vista</button><button id="album"></button>
+        <select id="gardenTime" aria-label="Garden time of day" title="Garden time of day"></select>
+        <button id="letter" aria-label="Read the letter">✉</button>
+      </nav>
+      <p id="loading" role="status">Opening the garden…</p>
+    </main>
+    <header>
+      <button id="sound" aria-pressed="false" aria-label="Turn music on">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M9 17V6l11-3v12M9 17a3.5 2.7 -15 1 1-7 1a3.5 2.7 -15 1 1 7-1M20 15a3.5 2.7 -15 1 1-7 1a3.5 2.7 -15 1 1 7-1"
+          />
+          <path id="slash" d="M3 2l18 20" />
+        </svg>
+      </button>
+      <button id="menu" aria-label="Garden options" aria-expanded="false" aria-controls="options">
+        •••
+      </button>
+      <section id="options" hidden>
+        <label
+          >Graphics <span hidden>Auto</span
+          ><select aria-label="Graphics quality" id="quality">
+            <option>Auto</option>
+            <option>High</option>
+            <option>Balanced</option>
+            <option>Low</option>
+          </select></label
+        >
+        <button id="skip">Skip to garden</button>
+        <button id="replay">Replay</button>
+
+        <button id="browse">Our Memories</button>
+        <button id="read">Read the letter</button>
+        <small
+          >Music ·
+          <a rel="noreferrer" href="https://www.scottbuckley.com.au/library/reverie/" target="_blank"
+            >Reverie by Scott Buckley</a
+          ><br /><a rel="noreferrer" href="https://creativecommons.org/licenses/by/4.0/" target="_blank"
+            >CC BY 4.0</a
+          >
+          · AAC, looped with fades</small
+        >
+      </section>
+    </header>
+    <div id="notice" role="status"></div>
+    <dialog id="book" aria-label="Our Memories">
+      <button id="close" aria-label="Close">×</button>
+      <section id="gallery" hidden>
+        <h2></h2>
+        <div></div>
+      </section>
+      <article hidden></article>
+      <figure hidden>
+        <div id="paper">
+          <img alt="A photograph from our year together" />
+          <figcaption></figcaption>
+        </div>
+        <canvas id="memoryLight" aria-hidden="true" hidden></canvas>
+        <span role="status"></span>
+        <button id="prevPhoto" aria-label="Previous photo">‹</button
+        ><button id="nextPhoto" aria-label="Next photo">›</button>
+        <button id="grid" aria-label="Back to album">▦</button>
+      </figure>
+    </dialog>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
